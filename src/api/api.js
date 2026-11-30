@@ -91,4 +91,4 @@ export const generateBatchDocxZipBlob = async (templateId, customTemplate, recor
   return response;
 };
 
-export default API;
+export default API
