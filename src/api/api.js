@@ -45,11 +45,12 @@ export const parseExcelFile = async (file) => {
 // Dynamically prefixes baseURL from .env so sample download works regardless of deployment host
 export const downloadSampleExcelUrl = `${API_BASE_URL}/api/pdf/sample-excel`;
 
-export const previewTemplateHtml = async (templateId, customTemplate, record) => {
+export const previewTemplateHtml = async (templateId, customTemplate, record, showHighlights = true) => {
   const response = await API.post('/api/pdf/preview-html', {
     templateId,
     customTemplate,
     record,
+    showHighlights,
   });
   return response.data;
 };
@@ -63,9 +64,27 @@ export const generateSinglePdfBlob = async (templateId, customTemplate, record) 
   return response;
 };
 
+export const generateSingleDocxBlob = async (templateId, customTemplate, record) => {
+  const response = await API.post(
+    '/api/pdf/generate-single-docx',
+    { templateId, customTemplate, record },
+    { responseType: 'blob' }
+  );
+  return response;
+};
+
 export const generateBatchZipBlob = async (templateId, customTemplate, records, mapping) => {
   const response = await API.post(
     '/api/pdf/generate-batch-zip',
+    { templateId, customTemplate, records, mapping },
+    { responseType: 'blob' }
+  );
+  return response;
+};
+
+export const generateBatchDocxZipBlob = async (templateId, customTemplate, records, mapping) => {
+  const response = await API.post(
+    '/api/pdf/generate-batch-docx-zip',
     { templateId, customTemplate, records, mapping },
     { responseType: 'blob' }
   );

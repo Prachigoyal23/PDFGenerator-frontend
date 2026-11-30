@@ -14,7 +14,9 @@ import {
   parseExcelFile,
   previewTemplateHtml,
   generateSinglePdfBlob,
+  generateSingleDocxBlob,
   generateBatchZipBlob,
+  generateBatchDocxZipBlob,
 } from './api/api';
 import { triggerBlobDownload } from './utils/helpers';
 import { ArrowRight, CheckCircle2, AlertCircle, Sparkles } from 'lucide-react';
@@ -40,6 +42,9 @@ export default function App() {
   const [isLoadingFile, setIsLoadingFile] = useState(false);
   const [isDownloadingSingle, setIsDownloadingSingle] = useState(false);
   const [isDownloadingBatch, setIsDownloadingBatch] = useState(false);
+  const [isDownloadingSingleDocx, setIsDownloadingSingleDocx] = useState(false);
+  const [isDownloadingBatchDocx, setIsDownloadingBatchDocx] = useState(false);
+  const [showHighlights, setShowHighlights] = useState(false);
   const [isCustomEditorOpen, setIsCustomEditorOpen] = useState(false);
   const [editingTemplate, setEditingTemplate] = useState(null);
   const [notification, setNotification] = useState(null);
@@ -122,7 +127,7 @@ export default function App() {
       setIsLoadingPreview(true);
       try {
         const record = getMappedRow(selectedRowIndex);
-        const res = await previewTemplateHtml(selectedTemplate.id, selectedTemplate, record);
+        const res = await previewTemplateHtml(selectedTemplate.id, selectedTemplate, record, showHighlights);
         if (isSubscribed) {
           setPreviewHtml(res.html);
         }
@@ -133,6 +138,10 @@ export default function App() {
           let local = selectedTemplate.htmlContent || '';
           for (const [k, v] of Object.entries(record)) {
             local = local.replace(new RegExp(`{{\\s*${k}\\s*}}`, 'gi'), String(v));
+          }
+          if (!showHighlights) {
+            local = local.replace(/<mark\b[^>]*>([\s\S]*?)<\/mark>/gi, '$1');
+            local = local.replace(/background-color:\s*#?ffff00[^;"]*;?/gi, '');
           }
           setPreviewHtml(local);
         }
@@ -146,7 +155,7 @@ export default function App() {
     return () => {
       isSubscribed = false;
     };
-  }, [selectedTemplate, selectedRowIndex, mapping, getMappedRow]);
+  }, [selectedTemplate, selectedRowIndex, mapping, getMappedRow, showHighlights]);
 
   // Handle Excel Upload
   const handleFileUpload = async (file) => {
@@ -200,6 +209,57 @@ export default function App() {
       setTemplates((prev) => [newTpl, ...prev.filter((t) => t.id !== newTpl.id)]);
       setSelectedTemplate(newTpl);
       showNotification('success', 'Custom PDF template applied locally!');
+    }
+  };
+
+  // Download Single Word Document (.docx) - Clean without highlights
+  const handleDownloadSingleDocx = async () => {
+    if (!selectedTemplate) return;
+    setIsDownloadingSingleDocx(true);
+    try {
+      const record = getMappedRow(selectedRowIndex);
+      const res = await generateSingleDocxBlob(selectedTemplate.id, selectedTemplate, record);
+
+      const rawName = record.name || record.owner_name || record['Owner Name'] || 'document';
+      const rawDocId = record.report_no || record.invoice_no || record['Report No'] || 'doc';
+      const fileName = `${String(rawName).replace(/\s+/g, '_')}_${String(rawDocId).replace(/\s+/g, '_')}.docx`;
+      triggerBlobDownload(res.data, fileName);
+      showNotification('success', `Downloaded Word document for ${record.name || 'client'}!`);
+    } catch (err) {
+      console.error('Download DOCX error:', err);
+      showNotification('error', 'Failed to generate Word document. Check backend console.');
+    } finally {
+      setIsDownloadingSingleDocx(false);
+    }
+  };
+
+  // Download Batch Word Documents ZIP
+  const handleDownloadBatchDocxZip = async () => {
+    if (!selectedTemplate || !parsedData?.allRows?.length) {
+      showNotification('error', 'Please upload an Excel spreadsheet before batch export.');
+      return;
+    }
+
+    setIsDownloadingBatchDocx(true);
+    try {
+      const res = await generateBatchDocxZipBlob(
+        selectedTemplate.id,
+        selectedTemplate,
+        parsedData.allRows,
+        mapping
+      );
+
+      const zipName = `Generated_Word_Docs_${parsedData.allRows.length}_records.zip`;
+      triggerBlobDownload(res.data, zipName);
+      showNotification(
+        'success',
+        `Successfully generated and downloaded ${parsedData.allRows.length} Word documents in ZIP!`
+      );
+    } catch (err) {
+      console.error('Batch DOCX export error:', err);
+      showNotification('error', 'Failed to generate batch Word documents. Check backend logs.');
+    } finally {
+      setIsDownloadingBatchDocx(false);
     }
   };
 
@@ -431,10 +491,16 @@ export default function App() {
                 isLoadingPreview={isLoadingPreview}
                 activeRecord={activeRecord}
                 totalRecordsCount={parsedData?.allRows?.length || 1}
-                onDownloadSingle={handleDownloadSinglePdf}
-                onDownloadBatchZip={handleDownloadBatchZip}
-                isDownloadingSingle={isDownloadingSingle}
-                isDownloadingBatch={isDownloadingBatch}
+                onDownloadSingleDocx={handleDownloadSingleDocx}
+                onDownloadBatchDocxZip={handleDownloadBatchDocxZip}
+                onDownloadSinglePdf={handleDownloadSinglePdf}
+                onDownloadBatchPdfZip={handleDownloadBatchZip}
+                isDownloadingSingleDocx={isDownloadingSingleDocx}
+                isDownloadingBatchDocx={isDownloadingBatchDocx}
+                isDownloadingSinglePdf={isDownloadingSingle}
+                isDownloadingBatchPdf={isDownloadingBatch}
+                showHighlights={showHighlights}
+                onToggleHighlights={() => setShowHighlights((prev) => !prev)}
                 templateName={selectedTemplate?.name || 'Default Format'}
               />
             </div>
