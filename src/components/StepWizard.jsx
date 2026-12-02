@@ -1,19 +1,18 @@
 import React from 'react';
-import { LayoutTemplate, FileSpreadsheet, GitCommit, DownloadCloud, Check } from 'lucide-react';
+import { LayoutTemplate, FileSpreadsheet, DownloadCloud, Check } from 'lucide-react';
 
 export default function StepWizard({ currentStep, setStep, isExcelLoaded }) {
   const steps = [
     { id: 1, title: 'PDF Format', desc: 'Choose Template', icon: LayoutTemplate },
     { id: 2, title: 'Import Excel', desc: 'Upload .xlsx / .csv', icon: FileSpreadsheet },
-    { id: 3, title: 'Column Mapping', desc: 'Map User Details', icon: GitCommit, disabled: !isExcelLoaded },
-    { id: 4, title: 'Generate & Export', desc: 'Preview & Download', icon: DownloadCloud, disabled: !isExcelLoaded },
+    { id: 3, title: 'Generate & Export', desc: 'Preview & Download', icon: DownloadCloud, disabled: !isExcelLoaded },
   ];
 
   return (
     <div className="bg-white border-b border-slate-200 py-4 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <nav aria-label="Progress">
-          <ol className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          <ol className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
             {steps.map((step) => {
               const Icon = step.icon;
               const isCompleted = currentStep > step.id;

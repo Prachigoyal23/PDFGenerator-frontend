@@ -4,7 +4,6 @@ import StepWizard from './components/StepWizard';
 import TemplateSelector from './components/TemplateSelector';
 import TemplateEditorModal from './components/TemplateEditorModal';
 import ExcelUploader from './components/ExcelUploader';
-import ColumnMapper from './components/ColumnMapper';
 import DataPreviewTable from './components/DataPreviewTable';
 import PdfLivePreview from './components/PdfLivePreview';
 import {
@@ -13,9 +12,7 @@ import {
   saveTemplate,
   parseExcelFile,
   previewTemplateHtml,
-  generateSinglePdfBlob,
   generateSingleDocxBlob,
-  generateBatchZipBlob,
   generateBatchDocxZipBlob,
 } from './api/api';
 import { triggerBlobDownload } from './utils/helpers';
@@ -40,8 +37,6 @@ export default function App() {
 
   // Action states
   const [isLoadingFile, setIsLoadingFile] = useState(false);
-  const [isDownloadingSingle, setIsDownloadingSingle] = useState(false);
-  const [isDownloadingBatch, setIsDownloadingBatch] = useState(false);
   const [isDownloadingSingleDocx, setIsDownloadingSingleDocx] = useState(false);
   const [isDownloadingBatchDocx, setIsDownloadingBatchDocx] = useState(false);
   const [showHighlights, setShowHighlights] = useState(false);
@@ -167,7 +162,7 @@ export default function App() {
         setParsedData(res.data);
         setMapping(res.data.suggestedMapping || {});
         setSelectedRowIndex(0);
-        setCurrentStep(3); // Advance to mapping step automatically
+        setCurrentStep(3); // Auto-mapped: go straight to preview & generate
         showNotification(
           'success',
           `Spreadsheet loaded successfully! Found ${res.data.totalRows} records.`
@@ -202,13 +197,13 @@ export default function App() {
       await saveTemplate(newTpl);
       setTemplates((prev) => [newTpl, ...prev.filter((t) => t.id !== newTpl.id)]);
       setSelectedTemplate(newTpl);
-      showNotification('success', 'Custom PDF template saved successfully!');
+      showNotification('success', 'Custom template saved successfully!');
     } catch (err) {
       console.error('Failed to save template:', err);
       // Still set it locally
       setTemplates((prev) => [newTpl, ...prev.filter((t) => t.id !== newTpl.id)]);
       setSelectedTemplate(newTpl);
-      showNotification('success', 'Custom PDF template applied locally!');
+      showNotification('success', 'Custom template applied locally!');
     }
   };
 
@@ -263,57 +258,6 @@ export default function App() {
     }
   };
 
-  // Download Single PDF
-  const handleDownloadSinglePdf = async () => {
-    if (!selectedTemplate) return;
-    setIsDownloadingSingle(true);
-    try {
-      const record = getMappedRow(selectedRowIndex);
-      const res = await generateSinglePdfBlob(selectedTemplate.id, selectedTemplate, record);
-
-      const rawName = record.name || record.owner_name || record['Owner Name'] || 'document';
-      const rawDocId = record.report_no || record.invoice_no || record['Report No'] || 'doc';
-      const fileName = `${String(rawName).replace(/\s+/g, '_')}_${String(rawDocId).replace(/\s+/g, '_')}.pdf`;
-      triggerBlobDownload(res.data, fileName);
-      showNotification('success', `Downloaded PDF for ${record.name}!`);
-    } catch (err) {
-      console.error('Download error:', err);
-      showNotification('error', 'Failed to generate single PDF. Check backend console.');
-    } finally {
-      setIsDownloadingSingle(false);
-    }
-  };
-
-  // Download Batch ZIP
-  const handleDownloadBatchZip = async () => {
-    if (!selectedTemplate || !parsedData?.allRows?.length) {
-      showNotification('error', 'Please upload an Excel spreadsheet before batch export.');
-      return;
-    }
-
-    setIsDownloadingBatch(true);
-    try {
-      const res = await generateBatchZipBlob(
-        selectedTemplate.id,
-        selectedTemplate,
-        parsedData.allRows,
-        mapping
-      );
-
-      const zipName = `Generated_PDFs_${parsedData.allRows.length}_users.zip`;
-      triggerBlobDownload(res.data, zipName);
-      showNotification(
-        'success',
-        `Successfully generated and downloaded ${parsedData.allRows.length} PDFs in ZIP!`
-      );
-    } catch (err) {
-      console.error('Batch export error:', err);
-      showNotification('error', 'Failed to generate batch ZIP. Check backend logs.');
-    } finally {
-      setIsDownloadingBatch(false);
-    }
-  };
-
   const activeRecord = getMappedRow(selectedRowIndex);
 
   return (
@@ -363,7 +307,7 @@ export default function App() {
               }}
               onPreviewSample={(tpl) => {
                 setSelectedTemplate(tpl);
-                setCurrentStep(4);
+                setCurrentStep(3);
               }}
             />
 
@@ -404,7 +348,7 @@ export default function App() {
                   onClick={() => setCurrentStep(3)}
                   className="inline-flex items-center space-x-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition shadow-md"
                 >
-                  <span>Continue to Step 3: Column Mapping</span>
+                  <span>Continue to Step 3: Preview & Generate</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               )}
@@ -412,51 +356,8 @@ export default function App() {
           </div>
         )}
 
-        {/* Step 3: Column Mapping */}
+        {/* Step 3: Live Preview & Word Generation */}
         {currentStep === 3 && (
-          <div className="space-y-6">
-            <ColumnMapper
-              headers={parsedData?.headers || []}
-              mapping={mapping}
-              onMappingChange={handleMappingChange}
-              previewRow={parsedData?.allRows?.[0] || {}}
-              template={selectedTemplate}
-            />
-
-            {/* Quick Data Preview Table */}
-            {parsedData?.allRows && (
-              <DataPreviewTable
-                records={parsedData.allRows}
-                mapping={mapping}
-                selectedRowIndex={selectedRowIndex}
-                onSelectRow={(idx) => {
-                  setSelectedRowIndex(idx);
-                  setCurrentStep(4);
-                }}
-              />
-            )}
-
-            <div className="flex justify-between items-center">
-              <button
-                onClick={() => setCurrentStep(2)}
-                className="px-5 py-2.5 rounded-xl border border-slate-200 hover:bg-white text-slate-700 font-semibold text-sm transition"
-              >
-                Back to Excel Upload
-              </button>
-
-              <button
-                onClick={() => setCurrentStep(4)}
-                className="inline-flex items-center space-x-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition shadow-md shadow-indigo-100"
-              >
-                <span>Continue to Step 4: Preview & Generate</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Step 4: Live PDF Preview & Bulk Generation */}
-        {currentStep === 4 && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left: User dataset list (if loaded) */}
             <div className="lg:col-span-5 space-y-4">
@@ -472,7 +373,7 @@ export default function App() {
                   <Sparkles className="w-8 h-8 text-indigo-500 mx-auto" />
                   <h4 className="font-bold text-slate-900 text-sm">Previewing with Sample Data</h4>
                   <p className="text-xs text-slate-500">
-                    Upload your Excel sheet to generate PDFs for all your actual users.
+                    Upload your Excel sheet to generate Word documents for all your records.
                   </p>
                   <button
                     onClick={() => setCurrentStep(2)}
@@ -493,12 +394,8 @@ export default function App() {
                 totalRecordsCount={parsedData?.allRows?.length || 1}
                 onDownloadSingleDocx={handleDownloadSingleDocx}
                 onDownloadBatchDocxZip={handleDownloadBatchDocxZip}
-                onDownloadSinglePdf={handleDownloadSinglePdf}
-                onDownloadBatchPdfZip={handleDownloadBatchZip}
                 isDownloadingSingleDocx={isDownloadingSingleDocx}
                 isDownloadingBatchDocx={isDownloadingBatchDocx}
-                isDownloadingSinglePdf={isDownloadingSingle}
-                isDownloadingBatchPdf={isDownloadingBatch}
                 showHighlights={showHighlights}
                 onToggleHighlights={() => setShowHighlights((prev) => !prev)}
                 templateName={selectedTemplate?.name || 'Default Format'}
