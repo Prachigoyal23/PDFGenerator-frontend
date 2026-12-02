@@ -3,23 +3,32 @@
 @tailwind utilities;
 
 @layer base {
+  html { scroll-behavior: smooth; }
   body {
-    @apply bg-slate-50 text-slate-800 antialiased font-sans;
+    @apply text-slate-800 antialiased font-sans;
+    background-color: #f6f7fb;
+    background-image:
+      radial-gradient(60rem 30rem at 10% -10%, rgba(99,102,241,.12), transparent 60%),
+      radial-gradient(50rem 28rem at 100% 0%, rgba(20,184,166,.10), transparent 55%);
+    background-attachment: fixed;
   }
+  ::selection { background: #c7d2fe; }
 }
 
-/* Custom scrollbars for slick UI */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+@layer components {
+  .card { @apply bg-white/90 backdrop-blur border border-slate-200/70 rounded-2xl shadow-soft; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60 disabled:opacity-50 disabled:cursor-not-allowed; }
+  .btn-primary { @apply btn text-white bg-gradient-to-br from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 shadow-glow hover:-translate-y-px active:translate-y-0; }
+  .btn-ghost { @apply btn bg-white text-slate-700 border border-slate-200 hover:border-slate-300 hover:bg-slate-50; }
+  .eyebrow { @apply text-[11px] font-bold uppercase tracking-[.14em] text-indigo-600; }
 }
-::-webkit-scrollbar-track {
-  background: #f1f5f9;
-}
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
+
+@keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes toast-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+.fade-up { animation: fade-up .35s ease both; }
+.toast-in { animation: toast-in .3s ease both; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; border: 2px solid #f6f7fb; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }

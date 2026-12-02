@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { FileText, RefreshCw, Archive, Sparkles, FileCode, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 
 export default function PdfLivePreview({
@@ -18,15 +18,23 @@ export default function PdfLivePreview({
   onToggleHighlights,
   templateName,
 }) {
+  const boxRef = useRef(null);
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  useEffect(() => {
+    if (!boxRef.current) return undefined;
+    const ro = new ResizeObserver(([e]) => setBox({ w: e.contentRect.width, h: e.contentRect.height }));
+    ro.observe(boxRef.current);
+    return () => ro.disconnect();
+  }, []);
+  const PAGE_W = 840;
+  const scale = box.w ? Math.min(1, box.w / PAGE_W) : 1;
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden flex flex-col h-full space-y-4 p-5">
+    <div className="card overflow-hidden flex flex-col h-full space-y-4 p-5 fade-up">
       {/* Top Banner & Action Buttons */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div className="flex flex-col gap-4 border-b border-slate-100 pb-4">
         <div>
-          <div className="flex items-center space-x-2">
-            <Sparkles className="w-5 h-5 text-indigo-600" />
-            <h3 className="font-bold text-slate-900 text-base">Step 4: Live Preview & Document Generation</h3>
-          </div>
+          <span className="eyebrow">Step 3</span>
+          <h3 className="font-extrabold text-slate-900 text-xl tracking-tight mt-0.5">Preview &amp; download</h3>
           <p className="text-xs text-slate-500 mt-0.5">
             Format: <strong className="text-slate-800">{templateName}</strong> • Previewing for:{' '}
             <strong className="text-indigo-600">{activeRecord?.name || activeRecord?.owner_name || 'Selected Record'}</strong>
@@ -56,7 +64,7 @@ export default function PdfLivePreview({
           <button
             onClick={onDownloadSingleDocx}
             disabled={isDownloadingSingleDocx || !activeRecord}
-            className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-sm shadow-blue-100 disabled:opacity-50"
+            className="btn-primary !py-2 !px-4 text-xs"
             title="Download editable Microsoft Word document without yellow highlights"
           >
             {isDownloadingSingleDocx ? (
@@ -71,7 +79,7 @@ export default function PdfLivePreview({
           <button
             onClick={onDownloadBatchDocxZip}
             disabled={isDownloadingBatchDocx || totalRecordsCount === 0}
-            className="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-700 to-indigo-700 hover:from-blue-800 hover:to-indigo-800 text-white text-xs font-bold transition shadow-md shadow-blue-100 disabled:opacity-50"
+            className="btn !py-2 !px-4 text-xs text-white bg-slate-900 hover:bg-slate-700"
             title="Generate and download all Word documents in a ZIP file"
           >
             {isDownloadingBatchDocx ? (
@@ -125,7 +133,7 @@ export default function PdfLivePreview({
 
       {/* Selected User Details Bar */}
       {activeRecord && (
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 p-3 bg-slate-50 rounded-xl border border-slate-200/80 text-xs">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 p-3 bg-gradient-to-r from-slate-50 to-indigo-50/40 rounded-xl border border-slate-200/80 text-xs">
           <div>
             <span className="text-slate-400 block text-[10px] uppercase font-bold">Owner / Name</span>
             <span className="font-semibold text-slate-800 truncate block">
@@ -160,7 +168,7 @@ export default function PdfLivePreview({
       )}
 
       {/* Live Preview Container */}
-      <div className="relative flex-1 min-h-[520px] rounded-xl border border-slate-200 bg-slate-100 overflow-hidden shadow-inner flex flex-col items-center justify-center">
+      <div className="relative flex-1 h-[78vh] min-h-[520px] rounded-xl border border-slate-200 bg-slate-200/60 overflow-hidden shadow-inner">
         {isLoadingPreview && (
           <div className="absolute inset-0 bg-white/70 backdrop-blur-xs flex items-center justify-center z-10">
             <div className="flex items-center space-x-2 bg-white px-4 py-2 rounded-xl shadow-md border border-slate-200 text-xs font-semibold text-slate-700">
@@ -170,11 +178,19 @@ export default function PdfLivePreview({
           </div>
         )}
 
+        <div ref={boxRef} className="absolute inset-0">
         {previewHtml ? (
           <iframe
             title="Generated Document Preview"
             srcDoc={previewHtml}
-            className="w-full h-full min-h-[520px] bg-white border-0 shadow-sm"
+            style={{
+              width: PAGE_W,
+              height: box.h / scale,
+              transform: `scale(${scale})`,
+              transformOrigin: 'top left',
+              marginLeft: Math.max(0, (box.w - PAGE_W * scale) / 2),
+            }}
+            className="bg-white border-0 block"
           />
         ) : (
           <div className="text-center p-8 text-slate-400 text-xs">
@@ -182,6 +198,7 @@ export default function PdfLivePreview({
             <p>Select a record or template to preview document.</p>
           </div>
         )}
+        </div>
       </div>
     </div>
   );

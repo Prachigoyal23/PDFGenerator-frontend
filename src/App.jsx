@@ -261,7 +261,7 @@ export default function App() {
   const activeRecord = getMappedRow(selectedRowIndex);
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-800">
+    <div className="min-h-screen flex flex-col font-sans text-slate-800">
       {/* Header */}
       <Header backendStatus={backendStatus} onRefreshStatus={initSystem} />
 
@@ -274,9 +274,9 @@ export default function App() {
 
       {/* Notifications Toast */}
       {notification && (
-        <div className="fixed top-20 right-6 z-50 transition-all transform animate-bounce">
+        <div className="fixed top-20 right-6 z-50 toast-in">
           <div
-            className={`flex items-center space-x-2.5 px-4 py-3 rounded-xl shadow-lg border text-sm font-semibold ${
+            className={`flex items-center space-x-2.5 px-4 py-3 rounded-2xl shadow-xl border text-sm font-semibold ${
               notification.type === 'success'
                 ? 'bg-emerald-600 text-white border-emerald-500'
                 : 'bg-rose-600 text-white border-rose-500'
@@ -293,7 +293,7 @@ export default function App() {
       )}
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
         {/* Step 1: Template Selection */}
         {currentStep === 1 && (
           <div className="space-y-6">
@@ -314,7 +314,7 @@ export default function App() {
             <div className="flex justify-end">
               <button
                 onClick={() => setCurrentStep(2)}
-                className="inline-flex items-center space-x-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition shadow-md shadow-indigo-100"
+                className="btn-primary"
               >
                 <span>Continue to Step 2: Upload Excel</span>
                 <ArrowRight className="w-4 h-4" />
@@ -338,7 +338,7 @@ export default function App() {
             <div className="flex justify-between items-center">
               <button
                 onClick={() => setCurrentStep(1)}
-                className="px-5 py-2.5 rounded-xl border border-slate-200 hover:bg-white text-slate-700 font-semibold text-sm transition"
+                className="btn-ghost"
               >
                 Back to Templates
               </button>
@@ -346,7 +346,7 @@ export default function App() {
               {parsedData && (
                 <button
                   onClick={() => setCurrentStep(3)}
-                  className="inline-flex items-center space-x-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition shadow-md"
+                  className="btn-primary"
                 >
                   <span>Continue to Step 3: Preview & Generate</span>
                   <ArrowRight className="w-4 h-4" />
@@ -360,7 +360,7 @@ export default function App() {
         {currentStep === 3 && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left: User dataset list (if loaded) */}
-            <div className="lg:col-span-5 space-y-4">
+            <div className={parsedData?.allRows ? 'lg:col-span-5 space-y-4' : 'lg:col-span-12 space-y-4'}>
               {parsedData?.allRows ? (
                 <DataPreviewTable
                   records={parsedData.allRows}
@@ -369,24 +369,23 @@ export default function App() {
                   onSelectRow={(idx) => setSelectedRowIndex(idx)}
                 />
               ) : (
-                <div className="p-6 bg-white rounded-2xl border border-slate-200 text-center space-y-3">
-                  <Sparkles className="w-8 h-8 text-indigo-500 mx-auto" />
-                  <h4 className="font-bold text-slate-900 text-sm">Previewing with Sample Data</h4>
-                  <p className="text-xs text-slate-500">
-                    Upload your Excel sheet to generate Word documents for all your records.
-                  </p>
-                  <button
-                    onClick={() => setCurrentStep(2)}
-                    className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-semibold hover:bg-indigo-700 transition"
-                  >
-                    Upload Excel Sheet
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4 rounded-2xl border border-indigo-100 bg-gradient-to-r from-indigo-50 to-violet-50">
+                  <div className="flex items-center gap-3">
+                    <Sparkles className="w-5 h-5 text-indigo-600 shrink-0" />
+                    <div>
+                      <h4 className="font-bold text-slate-900 text-sm">Previewing with sample data</h4>
+                      <p className="text-xs text-slate-500">Upload your Excel sheet to generate Word documents for all your records.</p>
+                    </div>
+                  </div>
+                  <button onClick={() => setCurrentStep(2)} className="btn-primary !py-2 text-xs">
+                    Upload Excel sheet
                   </button>
                 </div>
               )}
             </div>
 
             {/* Right: Live PDF Preview & Actions */}
-            <div className="lg:col-span-7">
+            <div className={parsedData?.allRows ? 'lg:col-span-7' : 'lg:col-span-12'}>
               <PdfLivePreview
                 previewHtml={previewHtml}
                 isLoadingPreview={isLoadingPreview}

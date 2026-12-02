@@ -30,7 +30,7 @@ export default function DataPreviewTable({
   }, [filtered, currentPage]);
 
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+    <div className="card overflow-hidden">
       {/* Header Bar */}
       <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center space-x-2">
@@ -54,7 +54,7 @@ export default function DataPreviewTable({
               setSearchTerm(e.target.value);
               setCurrentPage(1);
             }}
-            className="w-full pl-9 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+            className="w-full pl-9 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-400 focus:outline-none"
           />
         </div>
       </div>
@@ -63,7 +63,7 @@ export default function DataPreviewTable({
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider">
+            <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 text-[11px] font-bold uppercase tracking-wider">
               <th className="py-3 px-4 w-12 text-center">#</th>
               <th className="py-3 px-4">Name / Owner</th>
               <th className="py-3 px-4">Report / Ref No</th>
@@ -128,7 +128,7 @@ export default function DataPreviewTable({
                     onClick={() => onSelectRow(globalIndex)}
                     className={`cursor-pointer transition-colors ${
                       isSelected
-                        ? 'bg-indigo-50/80 font-medium'
+                        ? 'bg-indigo-50 shadow-[inset_3px_0_0_#4f46e5] font-medium'
                         : 'hover:bg-slate-50/80 text-slate-700'
                     }`}
                   >
@@ -136,7 +136,12 @@ export default function DataPreviewTable({
                       {globalIndex + 1}
                     </td>
                     <td className="py-3 px-4 font-semibold text-slate-900">
-                      {nameVal}
+                      <span className="inline-flex items-center gap-2.5">
+                        <span className="w-7 h-7 rounded-full bg-gradient-to-br from-indigo-100 to-violet-100 text-indigo-700 text-[11px] font-bold flex items-center justify-center shrink-0">
+                          {String(nameVal).replace(/^(mr|mrs|ms|smt|shri)\.?\s+/i, '').trim().charAt(0).toUpperCase() || '#'}
+                        </span>
+                        {nameVal}
+                      </span>
                     </td>
                     <td className="py-3 px-4 text-slate-600 font-mono text-[11px]">{refVal}</td>
                     <td className="py-3 px-4 text-slate-600">{dateVal}</td>
