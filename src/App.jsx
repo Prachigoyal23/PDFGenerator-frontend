@@ -12,6 +12,8 @@ import {
   saveTemplate,
   parseExcelFile,
   previewTemplateHtml,
+  generateSinglePdfBlob,
+  generateBatchZipBlob,
   generateSingleDocxBlob,
   generateBatchDocxZipBlob,
 } from './api/api';
@@ -39,6 +41,8 @@ export default function App() {
   const [isLoadingFile, setIsLoadingFile] = useState(false);
   const [isDownloadingSingleDocx, setIsDownloadingSingleDocx] = useState(false);
   const [isDownloadingBatchDocx, setIsDownloadingBatchDocx] = useState(false);
+  const [isDownloadingSinglePdf, setIsDownloadingSinglePdf] = useState(false);
+  const [isDownloadingBatchPdf, setIsDownloadingBatchPdf] = useState(false);
   const [showHighlights, setShowHighlights] = useState(false);
   const [isCustomEditorOpen, setIsCustomEditorOpen] = useState(false);
   const [editingTemplate, setEditingTemplate] = useState(null);
@@ -228,6 +232,45 @@ export default function App() {
     }
   };
 
+  // Download Single PDF
+  const handleDownloadSinglePdf = async () => {
+    if (!selectedTemplate) return;
+    setIsDownloadingSinglePdf(true);
+    try {
+      const record = getMappedRow(selectedRowIndex);
+      const res = await generateSinglePdfBlob(selectedTemplate.id, selectedTemplate, record);
+      const rawName = record.name || record.owner_name || record['Owner Name'] || 'document';
+      const rawDocId = record.report_no || record.invoice_no || record['Report No'] || 'doc';
+      const fileName = `${String(rawName).replace(/\s+/g, '_')}_${String(rawDocId).replace(/[\s/]+/g, '_')}.pdf`;
+      triggerBlobDownload(res.data, fileName);
+      showNotification('success', `Downloaded PDF for ${record.name || 'client'}!`);
+    } catch (err) {
+      console.error('Download PDF error:', err);
+      showNotification('error', 'Failed to generate PDF. Check backend console.');
+    } finally {
+      setIsDownloadingSinglePdf(false);
+    }
+  };
+
+  // Download Batch PDFs ZIP
+  const handleDownloadBatchPdfZip = async () => {
+    if (!selectedTemplate || !parsedData?.allRows?.length) {
+      showNotification('error', 'Please upload an Excel spreadsheet before batch export.');
+      return;
+    }
+    setIsDownloadingBatchPdf(true);
+    try {
+      const res = await generateBatchZipBlob(selectedTemplate.id, selectedTemplate, parsedData.allRows, mapping);
+      triggerBlobDownload(res.data, `Generated_PDFs_${parsedData.allRows.length}_records.zip`);
+      showNotification('success', `Downloaded ${parsedData.allRows.length} PDFs in ZIP!`);
+    } catch (err) {
+      console.error('Batch PDF export error:', err);
+      showNotification('error', 'Failed to generate batch PDFs. Check backend logs.');
+    } finally {
+      setIsDownloadingBatchPdf(false);
+    }
+  };
+
   // Download Batch Word Documents ZIP
   const handleDownloadBatchDocxZip = async () => {
     if (!selectedTemplate || !parsedData?.allRows?.length) {
@@ -393,6 +436,10 @@ export default function App() {
                 totalRecordsCount={parsedData?.allRows?.length || 1}
                 onDownloadSingleDocx={handleDownloadSingleDocx}
                 onDownloadBatchDocxZip={handleDownloadBatchDocxZip}
+                onDownloadSinglePdf={handleDownloadSinglePdf}
+                onDownloadBatchPdfZip={handleDownloadBatchPdfZip}
+                isDownloadingSinglePdf={isDownloadingSinglePdf}
+                isDownloadingBatchPdf={isDownloadingBatchPdf}
                 isDownloadingSingleDocx={isDownloadingSingleDocx}
                 isDownloadingBatchDocx={isDownloadingBatchDocx}
                 showHighlights={showHighlights}

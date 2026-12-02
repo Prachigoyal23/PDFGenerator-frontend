@@ -95,37 +95,31 @@ export default function PdfLivePreview({
             )}
           </button>
 
-          {/* SECONDARY: Download PDF Option */}
+          {/* PDF options, right beside the Word buttons */}
           {onDownloadSinglePdf && (
             <button
               onClick={onDownloadSinglePdf}
               disabled={isDownloadingSinglePdf || !activeRecord}
-              className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition disabled:opacity-50"
-              title="Download standard PDF"
+              className="btn-ghost !py-2 !px-4 text-xs !text-rose-700 !border-rose-200 hover:!bg-rose-50"
+              title="Download this report as PDF"
             >
-              {isDownloadingSinglePdf ? (
-                <RefreshCw className="w-3 h-3 animate-spin" />
-              ) : (
-                <span className="font-bold text-[10px] text-rose-600 border border-rose-300 rounded px-1">PDF</span>
-              )}
-              <span>PDF</span>
+              {isDownloadingSinglePdf ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <FileText className="w-3.5 h-3.5" />}
+              <span>Download PDF</span>
             </button>
           )}
 
-          {/* SECONDARY BATCH: PDF ZIP Option */}
           {onDownloadBatchPdfZip && (
             <button
               onClick={onDownloadBatchPdfZip}
               disabled={isDownloadingBatchPdf || totalRecordsCount === 0}
-              className="inline-flex items-center space-x-1 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition disabled:opacity-50"
-              title="Download all as PDF ZIP"
+              className="btn-ghost !py-2 !px-4 text-xs !text-rose-700 !border-rose-200 hover:!bg-rose-50"
+              title="Download all reports as PDFs in a ZIP"
             >
               {isDownloadingBatchPdf ? (
-                <RefreshCw className="w-3 h-3 animate-spin" />
+                <><RefreshCw className="w-3.5 h-3.5 animate-spin" /><span>Generating PDFs…</span></>
               ) : (
-                <span className="font-bold text-[10px] text-rose-600 border border-rose-300 rounded px-1">PDF</span>
+                <><Archive className="w-3.5 h-3.5" /><span>All PDFs ({totalRecordsCount} ZIP)</span></>
               )}
-              <span>ZIP</span>
             </button>
           )}
         </div>
