@@ -13,6 +13,47 @@ const API = axios.create({
   timeout: API_TIMEOUT,
 });
 
+// ---- Auth ----------------------------------------------------------------
+const TOKEN_KEY = 'pdfgen_token';
+export const getToken = () => {
+  try { return localStorage.getItem(TOKEN_KEY); } catch (_) { return null; }
+};
+export const setToken = (t) => {
+  try { localStorage.setItem(TOKEN_KEY, t); } catch (_) { /* ignore */ }
+};
+export const clearToken = () => {
+  try { localStorage.removeItem(TOKEN_KEY); } catch (_) { /* ignore */ }
+};
+
+API.interceptors.request.use((config) => {
+  const token = getToken();
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
+// Expired / invalid session -> send the user back to the login page
+API.interceptors.response.use(
+  (res) => res,
+  (err) => {
+    const isLogin = String(err.config?.url || '').includes('/api/auth/login');
+    if (err.response?.status === 401 && !isLogin) {
+      clearToken();
+      window.dispatchEvent(new Event('auth:logout'));
+    }
+    return Promise.reject(err);
+  }
+);
+
+export const login = async (username, password) => {
+  const response = await API.post('/api/auth/login', { username, password });
+  return response.data;
+};
+
+export const fetchMe = async () => {
+  const response = await API.get('/api/auth/me');
+  return response.data;
+};
+
 export const checkHealth = async () => {
   const response = await API.get('/api/health');
   return response.data;
@@ -43,7 +84,8 @@ export const parseExcelFile = async (file) => {
 };
 
 // Dynamically prefixes baseURL from .env so sample download works regardless of deployment host
-export const downloadSampleExcelUrl = `${API_BASE_URL}/api/pdf/sample-excel`;
+export const downloadSampleExcelBlob = (templateId) =>
+  API.get('/api/pdf/sample-excel', { params: { templateId }, responseType: 'blob' });
 
 export const previewTemplateHtml = async (templateId, customTemplate, record, showHighlights = true) => {
   const response = await API.post('/api/pdf/preview-html', {

@@ -1,7 +1,8 @@
 import React, { useRef, useState } from 'react';
 import { UploadCloud, FileSpreadsheet, Download, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
 import { formatBytes } from '../utils/helpers';
-import { downloadSampleExcelUrl } from '../api/api';
+import { downloadSampleExcelBlob } from '../api/api';
+import { triggerBlobDownload } from '../utils/helpers';
 
 export default function ExcelUploader({
   onFileUpload,
@@ -47,7 +48,14 @@ export default function ExcelUploader({
   };
 
   const templateId = selectedTemplate?.id || 'valuation-report';
-  const sampleDownloadHref = `${downloadSampleExcelUrl}?templateId=${encodeURIComponent(templateId)}`;
+  const handleSampleDownload = async () => {
+    try {
+      const res = await downloadSampleExcelBlob(templateId);
+      triggerBlobDownload(res.data, sampleFileName);
+    } catch (_) {
+      setErrorMsg('Could not download the sample file. Please try again.');
+    }
+  };
   const sampleFileName = templateId === 'valuation-report'
     ? 'Valuation_Report_Dynamic_Data_Sample.xlsx'
     : 'Dynamic_PDF_Users_Sample.xlsx';
@@ -62,10 +70,10 @@ export default function ExcelUploader({
             Each row becomes one Word report. Columns are matched to the report fields automatically.
           </p>
         </div>
-        <a href={sampleDownloadHref} download={sampleFileName} className="btn-ghost shrink-0 text-emerald-700 border-emerald-200 hover:bg-emerald-50 hover:border-emerald-300">
+        <button type="button" onClick={handleSampleDownload} className="btn-ghost shrink-0 text-emerald-700 border-emerald-200 hover:bg-emerald-50 hover:border-emerald-300">
           <Download className="w-4 h-4" />
           Download sample Excel
-        </a>
+        </button>
       </div>
 
       {!uploadedFile ? (

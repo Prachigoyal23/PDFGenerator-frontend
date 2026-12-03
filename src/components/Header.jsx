@@ -1,7 +1,7 @@
 import React from 'react';
-import { FileText, RefreshCw } from 'lucide-react';
+import { FileText, RefreshCw, LogOut } from 'lucide-react';
 
-export default function Header({ backendStatus, onRefreshStatus }) {
+export default function Header({ backendStatus, onRefreshStatus, user, onLogout }) {
   const appName = import.meta.env.VITE_APP_NAME || 'Valuation Report Generator';
   const state = {
     connected: { dot: 'bg-emerald-500', ping: true, label: 'Backend online', cls: 'text-emerald-700 bg-emerald-50 border-emerald-200' },
@@ -36,6 +36,26 @@ export default function Header({ backendStatus, onRefreshStatus }) {
           >
             <RefreshCw className="w-4 h-4" />
           </button>
+
+          {user && (
+            <div className="flex items-center gap-2 pl-3 ml-1 border-l border-slate-200">
+              <span
+                className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-100 to-violet-100 text-indigo-700 text-xs font-bold flex items-center justify-center"
+                title={user.name}
+              >
+                {(user.name || user.username || '?').charAt(0).toUpperCase()}
+              </span>
+              <span className="hidden md:block text-sm font-semibold text-slate-700 max-w-[10rem] truncate">{user.name}</span>
+              <button
+                onClick={onLogout}
+                title="Sign out"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
+              >
+                <LogOut className="w-4 h-4" />
+                <span className="hidden sm:inline">Sign out</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </header>

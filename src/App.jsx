@@ -20,7 +20,7 @@ import {
 import { triggerBlobDownload } from './utils/helpers';
 import { ArrowRight, CheckCircle2, AlertCircle, Sparkles } from 'lucide-react';
 
-export default function App() {
+export default function App({ user, onLogout }) {
   // Backend & System status
   const [backendStatus, setBackendStatus] = useState('connecting');
   const [templates, setTemplates] = useState([]);
@@ -306,7 +306,7 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col font-sans text-slate-800">
       {/* Header */}
-      <Header backendStatus={backendStatus} onRefreshStatus={initSystem} />
+      <Header backendStatus={backendStatus} onRefreshStatus={initSystem} user={user} onLogout={onLogout} />
 
       {/* Wizard Progress */}
       <StepWizard
