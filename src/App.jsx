@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Header from './components/Header';
+import HistoryModal from './components/HistoryModal';
 import StepWizard from './components/StepWizard';
 import TemplateSelector from './components/TemplateSelector';
 import TemplateEditorModal from './components/TemplateEditorModal';
@@ -28,6 +29,7 @@ export default function App({ user, onLogout }) {
 
   // Workflow state
   const [currentStep, setCurrentStep] = useState(1);
+  const [showHistory, setShowHistory] = useState(false);
   const [uploadedFile, setUploadedFile] = useState(null);
   const [parsedData, setParsedData] = useState(null);
   const [mapping, setMapping] = useState({});
@@ -306,7 +308,8 @@ export default function App({ user, onLogout }) {
   return (
     <div className="min-h-screen flex flex-col font-sans text-slate-800">
       {/* Header */}
-      <Header backendStatus={backendStatus} onRefreshStatus={initSystem} user={user} onLogout={onLogout} />
+      <Header backendStatus={backendStatus} onRefreshStatus={initSystem} user={user} onLogout={onLogout} onOpenHistory={() => setShowHistory(true)} />
+      {showHistory && <HistoryModal onClose={() => setShowHistory(false)} />}
 
       {/* Wizard Progress */}
       <StepWizard

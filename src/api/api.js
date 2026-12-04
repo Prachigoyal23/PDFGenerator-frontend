@@ -54,6 +54,11 @@ export const fetchMe = async () => {
   return response.data;
 };
 
+export const fetchHistory = async (limit = 100) => {
+  const response = await API.get('/api/history', { params: { limit } });
+  return response.data;
+};
+
 export const checkHealth = async () => {
   const response = await API.get('/api/health');
   return response.data;

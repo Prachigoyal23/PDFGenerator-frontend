@@ -1,7 +1,7 @@
 import React from 'react';
-import { FileText, RefreshCw, LogOut } from 'lucide-react';
+import { FileText, RefreshCw, LogOut, History } from 'lucide-react';
 
-export default function Header({ backendStatus, onRefreshStatus, user, onLogout }) {
+export default function Header({ backendStatus, onRefreshStatus, user, onLogout, onOpenHistory }) {
   const appName = import.meta.env.VITE_APP_NAME || 'Valuation Report Generator';
   const state = {
     connected: { dot: 'bg-emerald-500', ping: true, label: 'Backend online', cls: 'text-emerald-700 bg-emerald-50 border-emerald-200' },
@@ -36,6 +36,16 @@ export default function Header({ backendStatus, onRefreshStatus, user, onLogout 
           >
             <RefreshCw className="w-4 h-4" />
           </button>
+
+          {user && onOpenHistory && (
+            <button
+              onClick={onOpenHistory}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 rounded-lg transition"
+            >
+              <History className="w-4 h-4" />
+              <span className="hidden sm:inline">History</span>
+            </button>
+          )}
 
           {user && (
             <div className="flex items-center gap-2 pl-3 ml-1 border-l border-slate-200">
